@@ -1,0 +1,12 @@
+#!name = Tailscale 回家
+#!desc = 选择指向 Tailscale 节点的策略组。仅接管家庭网段和解析到该网段的域名，需 Loon Build 1007 或更新版本。
+#!author = robbit69
+#!system = iOS,iPadOS
+#!type = normal
+
+[General]
+include-tun = 192.168.31.0/24
+
+[Rule]
+# 保留 DNS 解析，便于按域名解析出的家庭地址分流。
+IP-CIDR,192.168.31.0/24,PROXY
