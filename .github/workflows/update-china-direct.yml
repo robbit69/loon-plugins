@@ -1,0 +1,59 @@
+name: 每日更新国内应用直连
+
+on:
+  schedule:
+    - cron: '17 20 * * *' # UTC，每天北京时间 04:17
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-china-direct
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 获取两份上游数据
+        run: |
+          git clone --depth 1 https://github.com/v2fly/domain-list-community.git "$RUNNER_TEMP/geo"
+          git clone --depth 1 https://github.com/felixonmars/dnsmasq-china-list.git "$RUNNER_TEMP/dns"
+          git -C "$RUNNER_TEMP/geo" log -1 --format='v2fly %H %cs'
+          git -C "$RUNNER_TEMP/dns" log -1 --format='felixonmars %H %cs'
+
+      - name: 生成并核对 Loon 和 Shadowrocket 两版
+        id: build
+        run: |
+          python3 tools/build_china_direct.py "$RUNNER_TEMP/geo" "$RUNNER_TEMP/dns"
+          cmp <(sed -n '/^\[Rule\]$/,$p' ChinaDirect.lpx) <(sed -n '/^\[Rule\]$/,$p' ChinaDirect.module)
+          # 仅上游提交号或日期变化时，不刷新客户端订阅。
+          if git diff --quiet -I '^#!date = ' -I '^# https://github[.]com/.*/tree/[0-9a-f]+$' -- ChinaDirect.lpx ChinaDirect.module; then
+            echo '规则与 DNS 映射无变化，保留当前版本。' >> "$GITHUB_STEP_SUMMARY"
+          else
+            git diff --check -- ChinaDirect.lpx ChinaDirect.module
+            git diff --stat -- ChinaDirect.lpx ChinaDirect.module
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 同一次提交发布两版
+        if: steps.build.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- ChinaDirect.lpx ChinaDirect.module
+          git commit -m '更新国内应用直连的 Loon 插件和 Shadowrocket 模块'
+          git -c 'credential.https://github.com.helper=!gh auth git-credential' push origin HEAD:main
+          echo "两版已同步发布到 $(git rev-parse --short HEAD)。" >> "$GITHUB_STEP_SUMMARY"

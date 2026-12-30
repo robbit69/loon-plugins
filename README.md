@@ -25,8 +25,14 @@ https://raw.githubusercontent.com/robbit69/loon-plugins/main/ChinaDirect.module
 - **排查冲突**　[本地规则优先于插件，插件优先于订阅规则](https://nsloon.app/docs/Rule/)。如有重复配置，可先停用本插件对照。已有连接可能需要重新建立。
 - **网络选择**　请在信任当前网络 DNS 的情况下使用。指定域名的解析交给当前网络，其他域名保留原有 DNS 配置。在境外或遇到运营商解析异常时，可以停用插件。
 
+### 自动更新
+
+[GitHub Actions](https://github.com/robbit69/loon-plugins/actions/workflows/update-china-direct.yml) 每天北京时间 04:17 拉取两份上游数据，同时生成并核对两版文件。有实际变化才一起提交，构建或校验失败时保留上一版。也可以在工作流页面选择 **Run workflow** 手动检查。
+
+客户端请订阅上面的远程地址。开启客户端的插件或模块自动更新后，新内容会在下次成功刷新时生效。只下载到本地的文件不会跟随仓库更新。需要立即生效时，可以手动刷新一次。
+
 <details>
-<summary>公开数据源与更新方法</summary>
+<summary>公开数据源与本地构建方法</summary>
 
 [生成脚本](tools/build_china_direct.py) 从 [v2fly/domain-list-community](https://github.com/v2fly/domain-list-community) 的应用分组中选取域名，使用 [felixonmars/dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list) 的国内加速清单交叉筛选。后者省略 `.cn`，这部分只选指定分组内的具体服务。上游的 DNS 服务器地址不会写入插件。
 
