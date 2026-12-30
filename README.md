@@ -2,6 +2,38 @@
 
 我的 Loon 插件。
 
+## 国内应用直连
+
+[一键导入 Loon](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Frobbit69%2Floon-plugins%2Fmain%2FChinaDirect.lpx) · [订阅原文](https://raw.githubusercontent.com/robbit69/loon-plugins/main/ChinaDirect.lpx)
+
+适合在中国大陆使用规则模式时，遇到微信发图转圈、抖音图文和评论加载慢，或国内应用绕到海外节点的情况。
+
+插件让命中域名走 `DIRECT`，并为这些域名指定当前网络的系统 DNS。切换 Wi-Fi 和蜂窝网络时无需手改地址。覆盖微信、抖音、小红书、哔哩哔哩、淘宝、京东、美团、支付宝、高德、12306、飞书等服务。
+
+- **使用范围**　只匹配清单中的域名。对于微信直接访问 IP 的 HTTP 请求，需同时匹配微信客户端标识和腾讯网络。插件不接管整个 `.cn` 或整个腾讯云网段。
+- **排查冲突**　[本地规则优先于插件，插件优先于订阅规则](https://nsloon.app/docs/Rule/)。如有重复配置，可先停用本插件对照。已有连接可能需要重新建立。
+- **网络选择**　请在信任当前网络 DNS 的情况下使用。指定域名的解析交给当前网络，其他域名保留原有 DNS 配置。在境外或遇到运营商解析异常时，可以停用插件。
+
+<details>
+<summary>公开数据源与更新方法</summary>
+
+[生成脚本](tools/build_china_direct.py) 从 [v2fly/domain-list-community](https://github.com/v2fly/domain-list-community) 的应用分组中选取域名，使用 [felixonmars/dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list) 的国内加速清单交叉筛选。后者省略 `.cn`，这部分只选指定分组内的具体服务。上游的 DNS 服务器地址不会写入插件。
+
+脚本跳过跨分组引用、带属性条目和正则规则，合并重复后缀。对同时承载境内外业务的少数主域名，只保留主域名本身和选定的业务分支。构建时检查关键应用和海外例外。生成文件内附两份上游的版本与许可。
+
+在本仓库根目录使用 Python 3.9 或更新版本运行以下命令。更新时请使用干净的上游检出，复现某个版本时先检出插件头部记录的两份提交。
+
+```sh
+git clone --depth 1 https://github.com/v2fly/domain-list-community.git ../domain-list-community
+git clone --depth 1 https://github.com/felixonmars/dnsmasq-china-list.git ../dnsmasq-china-list
+python3 tools/build_china_direct.py ../domain-list-community ../dnsmasq-china-list
+git diff -- ChinaDirect.lpx
+```
+
+发布前请在 Loon 中检查语法和关键线路。发布后，在 Loon 更新插件即可使用新版本。
+
+</details>
+
 ## iCloud 直连（iCloud-Direct.lpx）
 
 开着代理时 iCloud 照片打不开时用：让 iCloud / Apple 服务走直连，并指定用 223.5.5.5 解析。
