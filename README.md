@@ -1,12 +1,23 @@
 # loon-plugins
 
-我的 Loon 插件。
+我的 Loon 插件与 Shadowrocket 模块。
 
 ## 国内应用直连
 
-[一键导入 Loon](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Frobbit69%2Floon-plugins%2Fmain%2FChinaDirect.lpx) · [订阅原文](https://raw.githubusercontent.com/robbit69/loon-plugins/main/ChinaDirect.lpx)
-
 适合在中国大陆使用规则模式时，遇到微信发图转圈、抖音图文和评论加载慢，或国内应用绕到海外节点的情况。
+
+| 客户端 | 订阅与安装 |
+| --- | --- |
+| Loon | [一键导入插件](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Frobbit69%2Floon-plugins%2Fmain%2FChinaDirect.lpx) · [ChinaDirect.lpx](https://raw.githubusercontent.com/robbit69/loon-plugins/main/ChinaDirect.lpx) |
+| Shadowrocket（小火箭） | 复制 [ChinaDirect.module](https://raw.githubusercontent.com/robbit69/loon-plugins/main/ChinaDirect.module) 的链接，在「配置 → 模块 → ＋」中粘贴、下载并启用。将「全局路由」设为「配置」。 |
+
+**小火箭模块地址**（直接复制）
+
+```text
+https://raw.githubusercontent.com/robbit69/loon-plugins/main/ChinaDirect.module
+```
+
+两版共用同一份规则和 DNS 映射。按客户端选一个即可，保留现有配置和节点，无需启用 HTTPS 解密。小火箭的[模块规则优先于主配置](https://github.com/LOWERTOP/Shadowrocket#模块)，如需对照，可在「配置 → 模块」里单独关闭。
 
 插件让命中域名走 `DIRECT`，并为这些域名指定当前网络的系统 DNS。切换 Wi-Fi 和蜂窝网络时无需手改地址。覆盖微信、抖音、小红书、哔哩哔哩、淘宝、京东、美团、支付宝、高德、12306、飞书等服务。
 
@@ -27,10 +38,10 @@
 git clone --depth 1 https://github.com/v2fly/domain-list-community.git ../domain-list-community
 git clone --depth 1 https://github.com/felixonmars/dnsmasq-china-list.git ../dnsmasq-china-list
 python3 tools/build_china_direct.py ../domain-list-community ../dnsmasq-china-list
-git diff -- ChinaDirect.lpx
+git diff -- ChinaDirect.lpx ChinaDirect.module
 ```
 
-发布前请在 Loon 中检查语法和关键线路。发布后，在 Loon 更新插件即可使用新版本。
+发布前请分别检查两端的关键线路。发布后，在 Loon 更新插件，或在小火箭中选择「配置 → 模块 → 更新模块」。
 
 </details>
 

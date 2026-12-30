@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""从两个公开规则仓库的本地检出生成 ChinaDirect.lpx，运行方法见 README。"""
+"""从两份公开规则生成 Loon 插件和 Shadowrocket 模块，运行方法见 README。"""
 import re
 import subprocess
 import sys
@@ -109,14 +109,19 @@ def build(geo, dns):
         if domains.keys() & set(suffixes(key)):
             raise ValueError(f"意外覆盖 {key}")
 
-    lines = [
-        "#!name = 国内应用直连",
-        "#!desc = 微信、抖音、小红书、哔哩哔哩、购物和出行等服务直连，使用当前网络的系统 DNS。适合在中国大陆的可信网络上配合规则模式使用。",
+    name = "国内应用直连"
+    desc = "微信、抖音、小红书、哔哩哔哩、购物和出行等服务直连，使用当前网络的系统 DNS。适合在中国大陆的可信网络上配合规则模式使用。"
+    loon = [
+        "#!name = " + name,
+        "#!desc = " + desc,
         "#!author = robbit69",
         "#!homepage = https://github.com/robbit69/loon-plugins",
         "#!date = " + max(geo_date, dns_date),
         "#!tag = 国内,直连,DNS",
         "#!type = normal",
+    ]
+    rocket = ["#!name=" + name, "#!desc=" + desc, "# https://github.com/robbit69/loon-plugins"]
+    lines = [
         "",
         "# 由 tools/build_china_direct.py 生成。上游数据经过筛选、去重和格式转换。",
         "# https://github.com/v2fly/domain-list-community/tree/" + geo_rev,
@@ -145,13 +150,16 @@ def build(geo, dns):
     for repo in (geo, dns):
         lines.append("")
         lines.extend("# " + s if s else "#" for s in (repo / "LICENSE").read_text(encoding="utf-8").splitlines())
-    return "\n".join(lines) + "\n"
+    return {
+        "ChinaDirect.lpx": "\n".join(loon + lines) + "\n",
+        "ChinaDirect.module": "\n".join(rocket + lines) + "\n",
+    }
 
 
 if __name__ == "__main__":
     if len(sys.argv) != 3:
         sys.exit("用法：python3 tools/build_china_direct.py <domain-list-community> <dnsmasq-china-list>")
-    plugin = build(Path(sys.argv[1]), Path(sys.argv[2]))
-    output = Path(__file__).resolve().parents[1] / "ChinaDirect.lpx"
-    output.write_text(plugin, encoding="utf-8")
-    print(output.name, plugin.count("DOMAIN-SUFFIX,") + plugin.count("DOMAIN,"), "个域名")
+    for filename, content in build(Path(sys.argv[1]), Path(sys.argv[2])).items():
+        output = Path(__file__).resolve().parents[1] / filename
+        output.write_text(content, encoding="utf-8")
+        print(filename, content.count("DOMAIN-SUFFIX,") + content.count("DOMAIN,"), "个域名")
