@@ -109,17 +109,26 @@ def build(geo, dns):
         if domains.keys() & set(suffixes(key)):
             raise ValueError(f"意外覆盖 {key}")
 
+    def loon_header(title, description, tags):
+        return [
+            "#!name = " + title,
+            "#!desc = " + description,
+            "#!author = robbit69",
+            "#!homepage = https://github.com/robbit69/loon-plugins",
+            "#!date = " + max(geo_date, dns_date),
+            "#!tag = " + tags,
+            "#!type = normal",
+        ]
+
     name = "国内应用直连"
     desc = "微信、抖音、小红书、哔哩哔哩、购物和出行等服务直连，使用当前网络的系统 DNS。适合在中国大陆的可信网络上配合规则模式使用。"
-    loon = [
-        "#!name = " + name,
-        "#!desc = " + desc,
-        "#!author = robbit69",
-        "#!homepage = https://github.com/robbit69/loon-plugins",
-        "#!date = " + max(geo_date, dns_date),
-        "#!tag = 国内,直连,DNS",
-        "#!type = normal",
-    ]
+    loon = loon_header(name, desc, "国内,直连,DNS")
+    mac = loon_header(
+        name + "（Mac）",
+        "国内应用直连，沿用当前 Loon 配置的 DNS。适合在中国大陆配合规则模式使用。",
+        "国内,直连,Mac",
+    )
+    mac.append("#!system = macOS")
     rocket = ["#!name=" + name, "#!desc=" + desc, "# https://github.com/robbit69/loon-plugins"]
     lines = [
         "",
@@ -146,13 +155,15 @@ def build(geo, dns):
             hosts.append(f"{name} = server:system")
             if name not in SHARED:
                 hosts.append(f"*.{name} = server:system")
-    lines.extend(hosts)
+    licenses = []
     for repo in (geo, dns):
-        lines.append("")
-        lines.extend("# " + s if s else "#" for s in (repo / "LICENSE").read_text(encoding="utf-8").splitlines())
+        licenses.append("")
+        licenses.extend("# " + s if s else "#" for s in (repo / "LICENSE").read_text(encoding="utf-8").splitlines())
+    # Mac 的系统 DNS 不可达时，强制 server:system 会让直连请求超时。
     return {
-        "ChinaDirect.lpx": "\n".join(loon + lines) + "\n",
-        "ChinaDirect.module": "\n".join(rocket + lines) + "\n",
+        "ChinaDirect.lpx": "\n".join(loon + lines + hosts + licenses) + "\n",
+        "ChinaDirect-Mac.lpx": "\n".join(mac + lines + licenses) + "\n",
+        "ChinaDirect.module": "\n".join(rocket + lines + hosts + licenses) + "\n",
     }
 
 
