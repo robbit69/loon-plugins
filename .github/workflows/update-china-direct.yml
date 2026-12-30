@@ -32,37 +32,28 @@ jobs:
           git -C "$RUNNER_TEMP/geo" log -1 --format='v2fly %H %cs'
           git -C "$RUNNER_TEMP/dns" log -1 --format='felixonmars %H %cs'
 
-      - name: 生成并核对 Loon 移动版、Mac 版和 Shadowrocket 模块
+      - name: 生成并核对 Loon 和 Shadowrocket 两版
         id: build
         run: |
           python3 tools/build_china_direct.py "$RUNNER_TEMP/geo" "$RUNNER_TEMP/dns"
           cmp <(sed -n '/^\[Rule\]$/,$p' ChinaDirect.lpx) <(sed -n '/^\[Rule\]$/,$p' ChinaDirect.module)
-          plugin_rules() {
-            awk '/^\[Rule\]$/ { rules=1; next } /^\[/ { rules=0 } rules && NF && !/^#/' "$1"
-          }
-          cmp <(plugin_rules ChinaDirect.lpx) <(plugin_rules ChinaDirect-Mac.lpx)
-          if grep -Eq '^\[Host\]|server:system' ChinaDirect-Mac.lpx; then
-            echo 'Mac 版应沿用当前配置的 DNS。' >&2
-            exit 1
-          fi
-          files=(ChinaDirect.lpx ChinaDirect-Mac.lpx ChinaDirect.module)
           # 仅上游提交号或日期变化时，不刷新客户端订阅。
-          if git diff --quiet -I '^#!date = ' -I '^# https://github[.]com/.*/tree/[0-9a-f]+$' -- "${files[@]}"; then
+          if git diff --quiet -I '^#!date = ' -I '^# https://github[.]com/.*/tree/[0-9a-f]+$' -- ChinaDirect.lpx ChinaDirect.module; then
             echo '规则与 DNS 映射无变化，保留当前版本。' >> "$GITHUB_STEP_SUMMARY"
           else
-            git diff --check -- "${files[@]}"
-            git diff --stat -- "${files[@]}"
+            git diff --check -- ChinaDirect.lpx ChinaDirect.module
+            git diff --stat -- ChinaDirect.lpx ChinaDirect.module
             echo 'changed=true' >> "$GITHUB_OUTPUT"
           fi
 
-      - name: 同一次提交发布三个文件
+      - name: 同一次提交发布两版
         if: steps.build.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- ChinaDirect.lpx ChinaDirect-Mac.lpx ChinaDirect.module
+          git add -- ChinaDirect.lpx ChinaDirect.module
           git commit -m '更新国内应用直连的 Loon 插件和 Shadowrocket 模块'
           git -c 'credential.https://github.com.helper=!gh auth git-credential' push origin HEAD:main
-          echo "三个文件已同步发布到 $(git rev-parse --short HEAD)。" >> "$GITHUB_STEP_SUMMARY"
+          echo "两版已同步发布到 $(git rev-parse --short HEAD)。" >> "$GITHUB_STEP_SUMMARY"

@@ -8,25 +8,25 @@
 
 | 客户端 | 订阅与安装 |
 | --- | --- |
-| Loon（Mac） | 复制 [ChinaDirect-Mac.lpx](https://raw.githubusercontent.com/robbit69/loon-plugins/main/ChinaDirect-Mac.lpx) 的链接，在「插件 → 添加插件」中粘贴，安装并启用「国内应用直连（Mac）」。 |
+| Loon（Mac） | 复制 [ChinaDirect.lpx](https://raw.githubusercontent.com/robbit69/loon-plugins/main/ChinaDirect.lpx) 的链接，在「插件 → 添加插件」中粘贴，安装并启用「国内应用直连」。 |
 | Loon（iPhone / iPad） | [一键导入插件](https://www.nsloon.com/openloon/import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Frobbit69%2Floon-plugins%2Fmain%2FChinaDirect.lpx) 或复制 [ChinaDirect.lpx](https://raw.githubusercontent.com/robbit69/loon-plugins/main/ChinaDirect.lpx) 的链接添加。 |
 | Shadowrocket（小火箭） | 复制 [ChinaDirect.module](https://raw.githubusercontent.com/robbit69/loon-plugins/main/ChinaDirect.module) 的链接，在「配置 → 模块 → ＋」中粘贴、下载并启用。将「全局路由」设为「配置」。 |
 
-**Mac 版 Loon 插件地址**
+**Loon 通用插件地址**（Mac、iPhone、iPad）
 
 ```text
-https://raw.githubusercontent.com/robbit69/loon-plugins/main/ChinaDirect-Mac.lpx
+https://raw.githubusercontent.com/robbit69/loon-plugins/main/ChinaDirect.lpx
 ```
 
-Mac 版沿用 Loon 当前的 DNS 设置。若 Mac 上已装过手机版 `ChinaDirect.lpx`，请先停用它，避免原有的系统 DNS 映射继续生效。手机的一键导入链接在 Mac 上可能只会打开空白页。
+Mac 请直接粘贴订阅地址。手机的一键导入链接在 Mac 上可能只会打开空白页。原先使用「国内应用直连（Mac）」的用户，请换到上面的通用地址，确认访问正常后移除旧订阅。
 
 已安装 `loon-cli` 的 Mac 也可在终端运行以下命令，任选一种安装方式即可。
 
 ```sh
-loon-cli plugin add https://raw.githubusercontent.com/robbit69/loon-plugins/main/ChinaDirect-Mac.lpx
+loon-cli plugin add https://raw.githubusercontent.com/robbit69/loon-plugins/main/ChinaDirect.lpx
 ```
 
-安装后确认「国内应用直连（Mac）」已启用。测试 `p3-pc.douyinpic.com` 时，检查命中来源是否为插件，再用新连接打开网站。已有订阅也可能给出 `DIRECT`。
+安装后确认「国内应用直连」已启用。测试 `p3-pc.douyinpic.com` 时，检查命中来源是否为插件，再用新连接打开网站。已有订阅也可能给出 `DIRECT`。
 
 **小火箭模块地址**（直接复制）
 
@@ -36,15 +36,15 @@ https://raw.githubusercontent.com/robbit69/loon-plugins/main/ChinaDirect.module
 
 ### 适用范围
 
-三个版本共用一份 `DIRECT` 分流规则，覆盖微信、抖音、小红书、哔哩哔哩、淘宝、京东、美团、支付宝、高德、12306、飞书等服务。保留现有配置和节点，无需启用 HTTPS 解密。
+Loon 和小火箭共用一份 `DIRECT` 分流规则和 DNS 映射，覆盖微信、抖音、小红书、哔哩哔哩、淘宝、京东、美团、支付宝、高德、12306、飞书等服务。保留现有配置和节点，无需启用 HTTPS 解密。
 
 - **使用范围**　只匹配清单中的域名。对于微信直接访问 IP 的 HTTP 请求，需同时匹配微信客户端标识和腾讯网络。插件不接管整个 `.cn` 或整个腾讯云网段。
-- **DNS**　Mac 版只做分流。iPhone / iPad 版 Loon 和小火箭模块对命中域名使用当前网络的系统 DNS，请在信任该网络时使用。其他域名保留原有 DNS 配置。
+- **DNS**　命中域名使用当前网络的系统 DNS，请在信任该网络时使用。其他域名保留原有 DNS 配置。如果已命中直连却频繁超时，先检查系统里手动指定的 DNS 是否在当前网络可达。使用公司或家庭内网 DNS 时，改动前请确认内网服务是否依赖它。
 - **排查冲突**　Loon 的[本地规则优先于插件，插件优先于订阅规则](https://nsloon.app/docs/Rule/)。小火箭的[模块规则优先于主配置](https://github.com/LOWERTOP/Shadowrocket#模块)。如需对照，可单独停用插件或模块，重新建立连接。
 
 ### 自动更新
 
-[GitHub Actions](https://github.com/robbit69/loon-plugins/actions/workflows/update-china-direct.yml) 每天北京时间 04:17 拉取两份上游数据，同时生成三个文件，核对分流规则一致且 Mac 版没有系统 DNS 映射。有实际变化才一起提交，构建或校验失败时保留上一版。也可以在工作流页面选择 **Run workflow** 手动检查。
+[GitHub Actions](https://github.com/robbit69/loon-plugins/actions/workflows/update-china-direct.yml) 每天北京时间 04:17 拉取两份上游数据，同步生成 Loon 插件与小火箭模块，核对分流规则和 DNS 映射一致。有实际变化才一起提交，构建或校验失败时保留上一版。也可以在工作流页面选择 **Run workflow** 手动检查。
 
 客户端请订阅上面的远程地址。开启客户端的插件或模块自动更新后，新内容会在下次成功刷新时生效。只下载到本地的文件不会跟随仓库更新。需要立即生效时，可以手动刷新一次。
 
@@ -61,7 +61,7 @@ https://raw.githubusercontent.com/robbit69/loon-plugins/main/ChinaDirect.module
 git clone --depth 1 https://github.com/v2fly/domain-list-community.git ../domain-list-community
 git clone --depth 1 https://github.com/felixonmars/dnsmasq-china-list.git ../dnsmasq-china-list
 python3 tools/build_china_direct.py ../domain-list-community ../dnsmasq-china-list
-git diff -- ChinaDirect.lpx ChinaDirect-Mac.lpx ChinaDirect.module
+git diff -- ChinaDirect.lpx ChinaDirect.module
 ```
 
 发布前请分别检查各版本的关键线路。发布后，在 Loon 更新插件，或在小火箭中选择「配置 → 模块 → 更新模块」。
