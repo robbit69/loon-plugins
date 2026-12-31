@@ -7,9 +7,9 @@
 #!type = normal
 
 # 由 tools/build_china_direct.py 生成。上游数据经过筛选、去重和格式转换。
-# https://github.com/v2fly/domain-list-community/tree/365e53a8a2b1785bcd0f283f313d48f47a323276
+# https://github.com/v2fly/domain-list-community/tree/eb1a975c2602c0a031879c6754dd9b9fcaf99106
 # https://github.com/felixonmars/dnsmasq-china-list/tree/cec9ce1eb38bc8feced1282cf494a82e4e8b1e5f
-# 1841 个域名。混合地区服务只匹配指定分支和主域名本身。
+# 1842 个域名。混合地区服务只匹配指定分支和主域名本身。
 
 [Rule]
 # 微信的 IP 请求需同时匹配客户端标识和腾讯网络。
@@ -1493,6 +1493,7 @@ DOMAIN-SUFFIX,juejin.cn,DIRECT
 DOMAIN-SUFFIX,juejin.im,DIRECT
 DOMAIN-SUFFIX,kaifayun.com,DIRECT
 DOMAIN-SUFFIX,moark.com,DIRECT
+DOMAIN-SUFFIX,oschina.cn,DIRECT
 DOMAIN-SUFFIX,oschina.net,DIRECT
 DOMAIN-SUFFIX,phpweblog.net,DIRECT
 DOMAIN-SUFFIX,programmer.com.cn,DIRECT
@@ -4821,6 +4822,8 @@ kaifayun.com = server:system
 *.kaifayun.com = server:system
 moark.com = server:system
 *.moark.com = server:system
+oschina.cn = server:system
+*.oschina.cn = server:system
 oschina.net = server:system
 *.oschina.net = server:system
 phpweblog.net = server:system
